@@ -1,5 +1,7 @@
-# Tests on every push to develop, on Linux and macOS (both are supported
-# platforms). The release workflow runs the same job before publishing.
+# Tests on every push to develop, on Linux. macOS is a supported platform
+# too, but its hosted runners queue for a long time: the suite is run
+# natively on macOS by hand before a release (docs/release-checklist.md).
+# The release workflow runs the same job before publishing.
 name: CI
 
 on:
@@ -17,13 +19,8 @@ concurrency:
 
 jobs:
   test:
-    name: Tests (${{ matrix.os }})
-    strategy:
-      # Report both platforms even when one fails.
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    name: Tests (Linux)
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4

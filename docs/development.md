@@ -14,7 +14,9 @@ Extra pytest arguments go after the service name, for example
 The tests do not need the stand to be running and do not touch its data.
 
 On macOS the same suite runs natively, which checks the pod's scripts
-against the BSD userland and the stock bash 3.2. Use the project's virtual
+against the BSD userland and the stock bash 3.2. CI runs the suite on Linux
+only, so this native run is part of the
+[release checklist](release-checklist.md). Use the project's virtual
 environment with Python 3.13:
 
 ```sh

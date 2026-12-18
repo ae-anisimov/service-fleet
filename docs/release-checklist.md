@@ -8,8 +8,14 @@ list covers what they cannot. It takes a few minutes.
 
 ## Tests
 
-- [ ] The CI run of the latest push to `develop` is green on both Linux and
-      macOS (the repository's Actions tab).
+- [ ] The CI run of the latest push to `develop` is green (the repository's
+      Actions tab). CI runs on Linux only.
+- [ ] The main suite passes natively on macOS (BSD userland, bash 3.2):
+
+      ```sh
+      .venv/bin/python -m pytest
+      ```
+
 - [ ] The UI tests pass locally:
 
       ```sh
