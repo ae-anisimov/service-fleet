@@ -16,7 +16,7 @@ pods:                         # Pod definitions
     env: {}                   # Pod-specific environment variables
     logs: "" | []             # Pod log file path(s); nested lists are supported
 
-    repo:                     # Repository used by the pod
+    repo:                     # Repository used by the pod (self-update needs repo, start and stop)
       path: ""                # Repository path
       before:                 # Actions to run before updating the repository
         working_path: ""      # Working directory for the command

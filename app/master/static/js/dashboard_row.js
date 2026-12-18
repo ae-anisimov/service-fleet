@@ -258,6 +258,12 @@ class PodRow extends BaseRow
 
         this._status = data.status;
         this.revision = data.revision;
+        this.can_update = data.can_update;
+    }
+
+    get canUpdate()
+    {
+        return this.can_update && super.canUpdate;
     }
 
     isLogsDisabled()
@@ -289,7 +295,9 @@ class PodRow extends BaseRow
             return '';
         return createLink({
             disabled: !this.canUpdate,
-            tooltip: 'Update pod',
+            tooltip: this.can_update
+                ? 'Update pod'
+                : 'Pod update needs start, stop and repo in the pod config',
             text: '<i class="fas fa-cloud-upload-alt"></i>',
             onclick: () =>
             {
@@ -297,9 +305,10 @@ class PodRow extends BaseRow
                     this.git_branch, false,
                     ({ revision }) =>
                 {
-                    this.app.podUpdate(this.name, revision).then(() =>
+                    this.app.podUpdate(this.name, revision).then((ok) =>
                     {
-                        new ActionLogWindow(this.name, this.app).open();
+                        if (ok)
+                            new ActionLogWindow(this.name, this.app).open();
                     })
                 }).open();
             }
@@ -431,10 +440,11 @@ class InstanceRow extends BaseRow
                         {
                             this.app.instanceAction(
                                     this.id, 'update', { revision, restart })
-                                .then(() =>
+                                .then((ok) =>
                                 {
-                                    new ActionLogWindow(
-                                        this.id, this.app).open();
+                                    if (ok)
+                                        new ActionLogWindow(
+                                            this.id, this.app).open();
                                 });
                         }).open();
                 }

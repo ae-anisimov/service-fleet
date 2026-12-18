@@ -3,8 +3,9 @@
 Most of the web UI is checked by the browser tests in `tests/ui/` (see
 [development.md](development.md#ui-tests)): accounts and roles, statuses
 and actions reaching another user, the action and service logs, error
-notifications, the header dropdowns, the narrow window and the theme. This
-list covers what they cannot. It takes a few minutes.
+notifications and refused actions, the disabled pod update button, the
+header dropdowns, the narrow window and the theme. This list covers what
+they cannot. It takes a few minutes.
 
 ## Tests
 

@@ -1,5 +1,7 @@
 """Pod self-update as the master sees it: the old agent starts the updater,
 the updater streams its log and the new agent is initialized after it."""
+import pytest
+
 from helpers import wait_until
 
 NEW_REVISION = {'branch': 'main', 'hash': 'b' * 40, 'ts': '1800000000'}
@@ -86,3 +88,28 @@ def test_update_clears_the_previous_pod_log(connect_pod, admin):
     connect_pod('pod-a', updater=True)
     assert admin.call('fetch_action_log', {'name': 'pod-a'})['data'][
         'log'] == []
+
+
+@pytest.mark.parametrize('config, can_update', [
+    ({'start': {'cmd': 'true'}, 'stop': {'cmd': 'true'},
+      'repo': {'path': '/srv/fleet'}}, True),
+    ({'start': {'cmd': 'true'}, 'stop': {'cmd': 'true'}}, False),
+    ({'stop': {'cmd': 'true'}, 'repo': {'path': '/srv/fleet'}}, False),
+    ({'start': {'cmd': 'true'}, 'repo': {'path': '/srv/fleet'}}, False),
+    ({}, False),
+])
+def test_pod_update_needs_start_stop_and_repo(config, can_update):
+    """The same check the pod agent makes before it updates itself: the
+    dashboard disables the update button without it."""
+    from app.config.master import PodConfig
+    from app.config.types import PodConfigData
+    pod = PodConfig('pod-x', PodConfigData.create(os='linux', **config))
+    assert pod.can_update is can_update
+    assert pod.get_state_dict()['can_update'] is can_update
+
+
+def test_browser_learns_whether_a_pod_can_update(connect_pod, browser):
+    viewer = browser('viewer', 'readonly')
+    connect_pod('pod-a')
+    # pod-a has start and stop commands but no repository.
+    assert viewer.received('pod_updated')[-1]['can_update'] is False

@@ -54,5 +54,8 @@ format in [configuration.md](configuration.md).
 ## Pod self-update
 
 Pod self-update uses `updater.py` and requires a configured repository plus
-working pod start/stop commands. The development stand does not configure or
-run pod self-update.
+working pod start/stop commands (`repo`, `start` and `stop` of the pod in
+[configuration.md](configuration.md)). Without all three the dashboard
+disables the pod's **Update** button and its tooltip says what is missing.
+The development stand does not configure or run pod self-update, so the
+button is disabled there.

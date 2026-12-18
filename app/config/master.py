@@ -383,6 +383,13 @@ class PodConfig:
     def id(self) -> str:
         return f'p.{self.name}'
 
+    @property
+    def can_update(self) -> bool:
+        """The pod can update itself: the same check the pod agent makes
+        before an update (start and stop commands and a repository)."""
+        return bool(self.data.start.get('cmd') and self.data.stop.get('cmd')
+                    and self.data.repo)
+
     def set_state(self, status: Status, revision: dict | None = None) -> None:
         self.status = status
         self.revision = revision
@@ -394,7 +401,8 @@ class PodConfig:
             'revision': self.revision,
             'status': self.status,
             'host': self.data.ssh.get('host'),
-            'log_names': self.log_names
+            'log_names': self.log_names,
+            'can_update': self.can_update
         }
 
     def get_config_dict(self) -> dict[str, Any]:

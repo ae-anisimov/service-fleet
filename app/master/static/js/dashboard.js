@@ -207,12 +207,15 @@ class PodsDashboard extends BaseDashboard
         }).open();
     }
 
+    // Resolves to true when the pod accepted the update. On a refusal the
+    // error window is already open.
     async podUpdate(pod_name, revision)
     {
         if (this.readonly)
-            return;
-        await this.socket_signals.emitAndHandleError(
+            return false;
+        const response = await this.socket_signals.emitAndHandleError(
             'run_update_pod', { pod_name, revision });
+        return response.success;
     }
 }
 
@@ -382,12 +385,15 @@ class ServiceDashboard extends BaseDashboard
         });
     }
 
+    // Resolves to true when the pod accepted the action. On a refusal the
+    // error window is already open.
     async instanceAction(instance_id, command, args)
     {
         if (this.readonly)
-            return;
-        await this.socket_signals.emitAndHandleError(
+            return false;
+        const response = await this.socket_signals.emitAndHandleError(
             'run_instance_action', { instance_id, command, args });
+        return response.success;
     }
 
     updateAll()
