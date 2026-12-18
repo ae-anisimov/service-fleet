@@ -86,11 +86,11 @@ use `sudo rm -rf` there.
 ## Pod updater
 
 The pod updater is not started by Compose. In the application, a pod update
-requires configured pod start/stop commands and a valid repository checkout
-with the expected updater/checkout layout. This dev pod runs the agent directly
-as its container command and has no update repository configured, so the
-updater is not an end-to-end scenario here: the pod's **Update** button is
-disabled.
+requires configured pod start/stop commands and a repository (see
+[repository updates](../docs/configuration.md#repository-updates)). This dev
+pod runs the agent directly as its container command and has no update
+repository configured, so the updater is not an end-to-end scenario here:
+the pod's **Update** button is disabled.
 
 The master reads `MASTER_CONFIG_DIR`, defaulting to the existing `config/`
 directory. Compose selects `/workspace/dev/config`. The code and `dev/config`

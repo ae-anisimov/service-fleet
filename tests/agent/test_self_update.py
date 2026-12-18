@@ -1,6 +1,7 @@
 """Pod self-update on the pod side: the generated update scripts and the
 updater process that streams the update log."""
 import logging
+import shlex
 
 import pytest
 
@@ -35,19 +36,26 @@ def test_update_generates_the_scripts(pod_manager, master_data, state_dir,
     wait_until(lambda: started, message='updater start')
     [call] = started
     assert call['start_new_session'] is True
-    updater_script = open(call['script_path']).read()
-    assert '--username "admin"' in updater_script
-    update_script_path = updater_script.split('--script "')[1].split('"')[0]
+    updater_line = open(call['script_path']).read().splitlines()[-1]
+    args = shlex.split(updater_line)
+    assert args[:2] == ['$POD_PYTHON_PATH', '$POD_TOOLS_PATH/updater.py']
+    assert args[-2:] == ['--username', 'admin']
+    update_script_path = args[args.index('--script') + 1]
 
     update_script = open(update_script_path).read().splitlines()
     body = update_script[update_script.index('') + 1:]
     body = [line for line in body if line and not line.startswith('export')]
-    assert body[0].startswith('bash "') and body[0].endswith(
-        '.stop.sh.old.sh" || echo "stop failed"')
+    # The fetch and the revision check come before the stop step (run for
+    # real in test_repo_update.py).
+    assert body[0] == "REVISION=release-2"
+    fetch = next(i for i, line in enumerate(body) if 'fetch' in line)
+    stop = next(i for i, line in enumerate(body)
+                if line.endswith('.stop.sh.old.sh" || echo "stop failed"'))
+    assert fetch < stop
     assert 'sleep "${SLEEP_AFTER_STOP_SEC:-0}"' in body
-    checkout = next(line for line in body if 'checkout.py' in line)
-    assert '--revision "release-2" --pull' in checkout
-    assert body.index('echo before checkout') < body.index(checkout) < (
+    checkout = next(i for i, line in enumerate(body) if 'checkout' in line
+                    and 'git' in line)
+    assert stop < body.index('echo before checkout') < checkout < (
         body.index('echo after checkout'))
     assert body[-1].startswith('bash "') and body[-1].endswith('.start.sh"')
 

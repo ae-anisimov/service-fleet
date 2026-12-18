@@ -55,7 +55,12 @@ format in [configuration.md](configuration.md).
 
 Pod self-update uses `updater.py` and requires a configured repository plus
 working pod start/stop commands (`repo`, `start` and `stop` of the pod in
-[configuration.md](configuration.md)). Without all three the dashboard
+[configuration.md](configuration.md)). The agent stops itself and starts
+`updater.py` from its own checkout with the Python it runs on; the updater
+streams the log of the update (see
+[repository updates](configuration.md#repository-updates)) and the `start`
+command brings the new agent up. `start` must therefore start the agent in
+the background (for example through systemd or launchd). Without all three the dashboard
 disables the pod's **Update** button and its tooltip says what is missing.
 The development stand does not configure or run pod self-update, so the
 button is disabled there.

@@ -652,7 +652,7 @@ def test_dev_stand_configuration_is_valid():
     # Root env is merged from pods.yaml and services.yaml.
     assert env['LOG_TAIL_KB'] == 64
     assert env['SERVICE_LOG_DIR'] == '/data/pod/service-logs'
-    assert env['POD_TOOLS_PATH'] == '/workspace'
+    assert env['DEV_ENV'] == 'from-pod'
 
 
 def test_default_configuration_is_valid():

@@ -1,6 +1,8 @@
 import os
 import re
+import sys
 import json
+import shlex
 import time
 import tempfile
 import threading
@@ -10,6 +12,8 @@ from collections.abc import Iterable, Iterator
 import socketio
 
 BASE_PATH = os.path.dirname(os.path.abspath(__file__))
+# The checkout the agent runs from: updater.py is there.
+ROOT_PATH = os.path.dirname(os.path.dirname(BASE_PATH))
 
 from app.config.pod import POD_NAME_TITLE, PodConst, cmd_escape_str, get_command
 from app.config.types import (
@@ -84,8 +88,7 @@ class GetStatusError(Exception):
 
 
 class ShellScriptBuilder:
-    CHECKOUT_PY = 'repo_utils/checkout.py'
-    UPDATER_PY = 'dashboard/updater.py'
+    UPDATER_PY = 'updater.py'
 
     def __init__(self, instance_id: str, instance_env: Env):
         self.instance_id = instance_id
@@ -250,27 +253,69 @@ class ShellScriptBuilder:
         # Not `[ "$X" > 0 ]`: inside [ ] that redirects to a file named "0".
         yield 'sleep "${SLEEP_AFTER_STOP_SEC:-0}"'
 
+    @staticmethod
+    def gen_fetch_repo_script(repo_path: str | None,
+                              revision: str) -> Iterator[str]:
+        """Fetch ``origin`` and check that the revision exists. Runs before
+        the stop step: a typo or an unreachable remote fails the update
+        while the service still runs."""
+        if not repo_path:
+            yield 'echo "No repository path in the configuration" >&2'
+            yield 'exit 1'
+            return
+        git = f'git -C {shlex.quote(repo_path)}'
+        # The revision is typed by a user: quoted, and never a git option.
+        yield f'REVISION={shlex.quote(revision)}'
+        yield ('case "$REVISION" in \'\'|-*) '
+               'echo "Invalid revision: \'$REVISION\'" >&2; exit 1;; esac')
+        yield f'{git} fetch --prune origin'
+        yield (f'if ! {git} rev-parse --verify --quiet '
+               f'"refs/remotes/origin/$REVISION^{{commit}}" >/dev/null '
+               f'&& ! {git} rev-parse --verify --quiet '
+               f'"$REVISION^{{commit}}" >/dev/null; then')
+        yield '    echo "Unknown revision: \'$REVISION\'" >&2'
+        yield '    exit 1'
+        yield 'fi'
+
     @classmethod
     def gen_update_repo_script(cls,
                                data: PodConfigData | InstanceConfigData,
-                               repo_path: str,
-                               revision: str) -> Iterator[str]:
+                               repo_path: str) -> Iterator[str]:
         before_cmd = get_command(data.repo.get('before', {}))
         if before_cmd:
             yield from before_cmd
 
-        yield (f'"$POD_PYTHON_PATH" "$POD_TOOLS_PATH/{cls.CHECKOUT_PY}" '
-               f'--project-path "{repo_path}" '
-               f'--revision "{revision}" --pull')
+        yield from cls.gen_checkout_script(repo_path)
 
         after_cmd = get_command(data.repo.get('after', {}))
         if after_cmd:
             yield from after_cmd
 
     @staticmethod
+    def gen_checkout_script(repo_path: str) -> Iterator[str]:
+        """Check out the fetched ``$REVISION``: a branch is fast-forwarded
+        to the remote one (a diverged local branch fails the update), a tag
+        or a commit is checked out detached."""
+        git = f'git -C {shlex.quote(repo_path)}'
+        yield (f'if {git} show-ref --verify --quiet '
+               f'"refs/remotes/origin/$REVISION"; then')
+        yield (f'    if {git} show-ref --verify --quiet '
+               f'"refs/heads/$REVISION"; then')
+        yield f'        {git} checkout -q "$REVISION"'
+        yield '    else'
+        yield (f'        {git} checkout -q -b "$REVISION" '
+               f'--track "origin/$REVISION"')
+        yield '    fi'
+        yield f'    {git} merge -q --ff-only "origin/$REVISION"'
+        yield 'else'
+        yield f'    {git} checkout -q --detach "$REVISION"'
+        yield 'fi'
+        yield f'echo "Checked out $({git} log -1 --format="%h %s")"'
+
+    @staticmethod
     def gen_update_custom_script(data: InstanceConfigData,
                                  revision: str) -> Iterator[str]:
-        yield f'REVISION="{revision}"'
+        yield f'REVISION={shlex.quote(revision)}'
         update_cmd = get_command(data.custom['update'])
         yield from update_cmd
 
@@ -280,13 +325,15 @@ class ShellScriptBuilder:
                                revision: str,
                                should_start: bool = True) -> str:
         script_lines: list[str] = []
+        if data.repo:
+            script_lines.extend(self.gen_fetch_repo_script(repo_path, revision))
+
         stop_cmd = get_command(data.stop)
         if stop_cmd:
             script_lines.extend(self.gen_stop_script())
 
         if data.repo:
-            script_lines.extend(
-                self.gen_update_repo_script(data, repo_path, revision))
+            script_lines.extend(self.gen_update_repo_script(data, repo_path))
         else:
             script_lines.extend(self.gen_update_custom_script(data, revision))
 
@@ -311,8 +358,8 @@ class ShellScriptBuilder:
             script_name='updater',
             script_lines=[
                 f'"$POD_PYTHON_PATH" "$POD_TOOLS_PATH/{self.UPDATER_PY}" '
-                f'--script "{update_script_fpath}" '
-                f'--username "{username}"'
+                f'--script {shlex.quote(update_script_fpath)} '
+                f'--username {shlex.quote(username)}'
             ],
             overwrite=True)
         return script_fpath
@@ -739,9 +786,7 @@ class PodManager:
 
         self.data = PodConfigData.create(**pod_data)
 
-        pod_global_env: dict[str, Any] = {
-            'PYTHON_EXE_PATH': 'bin/python',
-        }
+        pod_global_env: dict[str, Any] = {}
         pod_data_env: dict[str, Any] = {
             'INSTANCE_ID': pod_id,
         }
@@ -754,11 +799,11 @@ class PodManager:
         ]
         pod_global_env.update(pod_config_env)
         pod_data_env.update(pod_config_env)
+        # The running agent's own checkout and Python: the updater is
+        # started with them. Not overridable by the configuration.
         pod_env_after = [
-            ('ENV_PATH', '$REPO_PATH/dashboard/py3'),
-            ('REQUIREMENTS_PATH', '$REPO_PATH/dashboard/requirements.txt'),
-            ('POD_TOOLS_PATH', '$REPO_PATH'),
-            ('POD_PYTHON_PATH', '$REPO_PATH/dashboard/py3/$PYTHON_EXE_PATH')
+            ('POD_TOOLS_PATH', ROOT_PATH),
+            ('POD_PYTHON_PATH', sys.executable),
         ]
         for key, value in pod_env_after:
             pod_data_env.pop(key, None)

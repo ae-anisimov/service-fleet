@@ -17,7 +17,7 @@ pods:                         # Pod definitions
     logs: "" | []             # Pod log file path(s); nested lists are supported
 
     repo:                     # Repository used by the pod (self-update needs repo, start and stop)
-      path: ""                # Repository path
+      path: ""                # Repository path: the checkout the pod agent runs from
       before:                 # Actions to run before updating the repository
         working_path: ""      # Working directory for the command
         cmd: "" | []          # Command or list of commands
@@ -116,6 +116,29 @@ string replacement with `find` and `replace`. Service instances can define
 ports, URLs, environment variables, log paths, health checks, busy checks,
 start/stop commands, and repository or custom update commands. See
 [`dev/config/`](../dev/config/) for a working example.
+
+## Repository updates
+
+An update of a pod or an instance with `repo` runs these steps on the pod,
+with the revision typed in the dashboard (a branch, a tag or a commit hash)
+in `$REVISION`:
+
+1. `git fetch --prune origin` in `repo/path`, then a check that the revision
+   exists. A typo or an unreachable remote fails the update here, before the
+   service is stopped.
+2. The `stop` command.
+3. `repo/before`, the checkout, `repo/after`. A branch is checked out
+   tracking `origin/<branch>` and fast-forwarded to it; a local branch that
+   has diverged from `origin` fails the update instead of losing commits. A
+   tag or a commit is checked out detached.
+4. The `start` command (for an instance, unless the update was started
+   without restart).
+
+The working copy must be a git clone whose remote is named `origin`, and
+the pod's user must be able to fetch from it without a prompt (an SSH key or
+stored credentials). A pod updates itself through `updater.py` from the
+checkout the agent runs from, so the pod's `repo/path` is normally that
+checkout.
 
 Top-level keys other than `env`, `pods` and `services` are free: use them for
 templates (`extends: templates/linux`). References are paths separated by `/`;

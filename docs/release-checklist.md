@@ -44,8 +44,10 @@ SERVICE_FLEET_CACHE_DIR=/tmp/sf-release docker compose -f dev/compose.yaml up --
 
 ## Pod self-update
 
-The stand cannot run a real pod update: it needs a repository checkout and
-`repo_utils/checkout.py` on the pod. On an environment that has them:
+The stand cannot run a real pod update: the pod there has no `repo`, `start`
+and `stop`. The update itself is covered by the tests in
+`tests/agent/test_repo_update.py` (local git repositories); on a real
+installation:
 
 - [ ] **Update** the pod from its page. The status shows *Updating*, the
       updater log streams, and the pod becomes *Alive* with the new

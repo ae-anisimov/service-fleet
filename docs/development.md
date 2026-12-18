@@ -32,7 +32,7 @@ change.
 | --- | --- |
 | `tests/unit/` | Configuration templating (`extends`, `from`, `from_env`, `find`/`replace`, merging of many files, the shipped configurations), users, roles and settings, error events, process helpers, the action log spool |
 | `tests/integration/` | The master with logged-in users and simulated pods: registration and login, permissions, status and log signals reaching every user, actions, pod errors, pod self-update |
-| `tests/agent/` | The pod agent running real start/stop/update/health-check scripts in a temporary directory, service logs, failing updates, the updater |
+| `tests/agent/` | The pod agent running real start/stop/update/health-check scripts in a temporary directory, service logs, failing updates, repository updates and the pod self-update against local git repositories, the updater |
 | `tests/ui/` | The web UI in a real browser (Chromium through Playwright); local only, see below |
 
 ### UI tests

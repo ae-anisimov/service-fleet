@@ -1,7 +1,5 @@
 .linux-pod:
   os: linux
-  env:
-    POD_TOOLS_PATH: /workspace
 
 .managed-app:
   healthcheck:
