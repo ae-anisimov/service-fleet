@@ -1,0 +1,79 @@
+services:
+  master:
+    build:
+      context: ..
+      dockerfile: dev/Dockerfile
+    command: ["python", "master.py", "--host=0.0.0.0", "--port=7770"]
+    environment:
+      DASHBOARD_TOKEN: ${DASHBOARD_TOKEN:-dev-dashboard-token}
+      DEV_CONFIG_MARKER: loaded-in-master
+      MASTER_CONFIG_DIR: /workspace/dev/config
+      MASTER_CACHE_PATH: /data/master
+      STATUS_UPDATE_INTERVAL_SEC: 1
+    ports:
+      - "7770:7770"
+    volumes:
+      - type: bind
+        source: ${SERVICE_FLEET_CACHE_DIR:-${HOME}/.cache/service_fleet}/master
+        target: /data/master
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:7770/login')"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  pod-linux:
+    init: true
+    build:
+      context: ..
+      dockerfile: dev/Dockerfile
+    command: ["sh", "dev/start-pod.sh"]
+    environment:
+      DASHBOARD_TOKEN: ${DASHBOARD_TOKEN:-dev-dashboard-token}
+      DASHBOARD_URL: http://master:7770
+      POD_NAME: dev-online
+      DEV_CONFIG_MARKER: loaded-in-pod
+      POD_CACHE_PATH: /data/pod
+      RECONNECT_RETRY_INTERVAL_SEC: 1
+      MONITOR_INTERVAL_SEC: 5
+      HEALTHCHECK_RETRY_COUNT: 3
+      HEALTHCHECK_DELAY_SEC: 0.2
+      BUSYCHECK_RETRY_COUNT: 3
+      BUSYCHECK_RETRY_DELAY_SEC: 0.2
+    volumes:
+      - type: bind
+        source: ${SERVICE_FLEET_CACHE_DIR:-${HOME}/.cache/service_fleet}/pod-dev-online
+        target: /data/pod
+        bind:
+          create_host_path: true
+    depends_on:
+      master:
+        condition: service_healthy
+      mock-app:
+        condition: service_started
+
+  mock-app:
+    build:
+      context: ./mock_services
+    environment:
+      MOCK_NAME: managed-app
+      MOCK_PORT: 8080
+    ports:
+      - "18080:8080"
+
+  # Test runner: `docker compose -f dev/compose.yaml run --rm tests`.
+  # Runs against the working copy, so code changes need no rebuild.
+  tests:
+    profiles: [test]
+    build:
+      context: ..
+      dockerfile: dev/Dockerfile
+    command: ["python", "-m", "pytest"]
+    environment:
+      PYTHONDONTWRITEBYTECODE: 1
+    volumes:
+      - type: bind
+        source: ..
+        target: /workspace

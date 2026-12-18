@@ -1,0 +1,11 @@
+# Documentation
+
+| Document | Contents |
+| --- | --- |
+| [configuration.md](configuration.md) | YAML format of pods and services, `extends`, `from`, `from_env`, `find`/`replace`, merging of files, unknown keys |
+| [environment.md](environment.md) | Environment variables of the master and pods; where data, the database and logs are stored |
+| [deployment.md](deployment.md) | Running the master and pod agents outside Docker; pod self-update |
+| [operations.md](operations.md) | Error notifications, application settings, registration and accounts |
+| [development.md](development.md) | Running the tests, test layout, code conventions |
+| [release-checklist.md](release-checklist.md) | Checks before a release that the tests do not cover |
+| [../dev/README.md](../dev/README.md) | The Docker development stand |

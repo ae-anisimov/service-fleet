@@ -1,0 +1,44 @@
+# Configuration of the master in integration tests. Pods are simulated by the
+# tests, so the commands are never run.
+env:
+  LOG_TAIL_KB: 64
+
+pods:
+  pod-a:
+    os: linux
+    start:
+      cmd: 'true'
+    stop:
+      cmd: 'true'
+  pod-b:
+    os: mac
+
+services:
+  web:
+    description: Web service
+    instances:
+      main:
+        pod: pod-a
+        url: http://localhost:8080/
+        logs: /var/log/web.log
+        start:
+          cmd: 'true'
+        stop:
+          cmd: 'true'
+        healthcheck:
+          cmd: 'true'
+        custom:
+          update:
+            cmd: 'true'
+          version:
+            cmd: echo v1
+            regex: 'v([0-9]+)'
+      backup:
+        pod: pod-b
+        healthcheck:
+          cmd: 'true'
+
+  worker:
+    instances:
+      main:
+        pod: pod-a

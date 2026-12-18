@@ -1,0 +1,18 @@
+# Folders
+__pycache__
+.idea
+.venv
+test-results
+venv
+
+# Files
+*.env
+*.log
+*.pot
+*.pyc
+*.cache
+
+# OS files
+[Tt]humbs.db
+[Dd]esktop.ini
+*.DS_Store

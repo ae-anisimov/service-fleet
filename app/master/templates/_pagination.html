@@ -1,0 +1,45 @@
+{# Pagination buttons: render_pagination(pagination, 'endpoint_name') #}
+{% macro render_pagination(pagination, endpoint) %}
+    <div class="center">
+        {% if not pagination.is_first_page %}
+            <a role="button" href="{{ url_for(endpoint, page=1) }}">
+                <i class="fas fa-angle-double-left"></i></a>
+        {% else %}
+            <a role="button" class="secondary" disabled>
+                <i class="fas fa-angle-double-left"></i></a>
+        {% endif %}
+
+        {% if pagination.has_prev %}
+            <a role="button" href="{{ url_for(endpoint, page=pagination.page_cur-1) }}">
+                <i class="fas fa-chevron-left"></i></a>
+        {% else %}
+            <a role="button" class="secondary" disabled>
+                <i class="fas fa-chevron-left"></i></a>
+        {% endif %}
+
+        {% for page in pagination.page_range() %}
+            {% if page == pagination.page_cur %}
+                <a role="button" class="secondary" disabled>{{ page }}</a>
+            {% else %}
+                <a role="button"
+                   href="{{ url_for(endpoint, page=page) }}">{{ page }}</a>
+            {% endif %}
+        {% endfor %}
+
+        {% if pagination.has_next %}
+            <a role="button" href="{{ url_for(endpoint, page=pagination.page_cur+1) }}">
+                <i class="fas fa-chevron-right"></i></a>
+        {% else %}
+            <a role="button" class="secondary" disabled>
+                <i class="fas fa-chevron-right"></i></a>
+        {% endif %}
+
+        {% if not pagination.is_last_page %}
+            <a role="button" href="{{ url_for(endpoint, page=pagination.page_total) }}">
+                <i class="fas fa-angle-double-right"></i></a>
+        {% else %}
+            <a role="button" class="secondary" disabled>
+                <i class="fas fa-angle-double-right"></i></a>
+        {% endif %}
+    </div>
+{% endmacro %}

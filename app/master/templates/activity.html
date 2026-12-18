@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% from '_pagination.html' import render_pagination %}
+
+{% block title %}Activity{% endblock %}
+
+{% block head %}
+    <style>
+      #activity_id td,
+      #activity_id th {
+        padding-top: 2px;
+        padding-bottom: 2px;
+      }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <h1>Activity</h1>
+    <table id="activity_id" class="striped">
+        <thead>
+        <tr>
+            <th scope="col" style="width: 15%">Time</th>
+            <th scope="col" style="width: 15%">Username</th>
+            <th scope="col">Activity</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for timestamp, user, text in logs %}
+            <tr>
+                <td class="text-blue" data-timestamp="{{ timestamp }}"></td>
+                <td class="text-gray">{{ user }}</td>
+                <td >{{ text }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    {{ render_pagination(pagination, 'activity') }}
+{% endblock %}
+
+{% block footer %}
+<script>
+    document.querySelectorAll('td[data-timestamp]').forEach(td => {
+        td.textContent = formatTimestamp(td.dataset.timestamp);
+    });
+
+    const columnIndex = 3
+    document.querySelectorAll(`td:nth-child(${columnIndex})`).forEach(td => {
+        td.innerHTML = wrapQuotes(td.innerHTML);
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,184 @@
+:root {
+  --app-min-width: 950px;
+}
+
+body {
+  min-width: calc(var(--app-min-width) + 2 * var(--pico-spacing));
+}
+
+main.container {
+  min-width: var(--app-min-width);
+}
+
+nav {
+  white-space: nowrap;
+}
+
+/* Pico renders nav dropdowns inline, so the absolutely positioned menu
+   follows the inline box; anchor it to the summary instead. */
+nav details.dropdown {
+  display: inline-block;
+}
+
+/* Right-aligned menu for dropdowns at the right edge of the page. */
+details.dropdown.dropdown-end summary + ul {
+  right: 0;
+  left: auto;
+}
+
+/* Instance tables: keep names and statuses on one line. */
+#table-id {
+  overflow-x: auto;
+}
+
+#table-id th,
+#table-id td {
+  white-space: nowrap;
+}
+
+.form-center {
+  left: 50%;
+  position: absolute;
+  top: 50%;
+
+  margin: 0 auto;
+  max-width: 640px;
+  width: 94%;
+
+  text-align: center;
+
+  transform: translate(-50%, -50%);
+}
+
+.form-terminal {
+  position: relative;
+
+  min-height: 360px;
+  margin: auto;
+
+  text-align: left;
+
+  border-radius: 10px;
+
+  background: black;
+  color: lightgrey;
+  font-family: monospace;
+  font-size: 13px;
+}
+
+.center {
+  align-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.disabled-link {
+  pointer-events: none;
+  cursor: not-allowed;
+  color: var(--pico-muted-color);
+  text-decoration: none;
+}
+
+.enabled-link {
+  cursor: pointer
+}
+
+.non-styled-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+.link-container {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.link-container-no-gap {
+  display: inline-flex;
+  align-items: center;
+}
+
+.role-badge {
+  padding-bottom: 2px;
+  padding-top: 2px;
+}
+
+.text-monospace {
+  font-family: monospace;
+}
+
+.text-default {
+  color: var(--pico-color)
+}
+
+.text-gray {
+  color: var(--pico-muted-color);
+}
+
+.text-green {
+  color: var(--pico-ins-color)
+}
+
+.text-blue {
+  color: var(--pico-primary)
+}
+
+.text-red {
+  color: var(--pico-del-color)
+}
+
+.text-warning {
+  color: #adad27
+}
+
+dialog.modal {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.modal article {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.modal .modal-body {
+  overflow-y: auto;
+}
+
+dialog.modal footer {
+  width: 100%;
+  margin-top: auto;
+}
+
+table.striped tbody tr:hover td {
+  background-color: rgba(100, 100, 100, 0.2);
+  transition: background-color 0.2s ease;
+}
+
+.error-badge {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0 0.4em;
+  border-radius: 1em;
+  background: var(--pico-del-color);
+  color: white;
+  font-size: 0.75em;
+  font-weight: bold;
+  line-height: 1.4em;
+  text-align: center;
+  vertical-align: top;
+}
+
+.error-badge[hidden] {
+  display: none;
+}
+
+.app-settings {
+  text-align: left;
+}
+
+.app-settings small {
+  display: block;
+  margin-bottom: var(--pico-spacing);
+}

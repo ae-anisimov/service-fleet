@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Users{% endblock %}
+
+{% block head %}
+    <style>
+      select {
+        width: 200px;
+        margin-bottom: 0;
+      }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <h1>Users</h1>
+    <table class="striped">
+        <thead>
+            <tr>
+                <th scope="col">Username</th>
+                <th scope="col" class="center">Role</th>
+                <th scope="col" class="center">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for username, user in users.items() %}
+            <tr>
+                <td>
+                    {% if username == current_user.default_username %}
+                        {{ username }} <span class="text-red" data-tooltip="Default user, remove it for security reasons">
+                                            <i class="fas fa-exclamation-triangle"></i></span>
+                    {% elif current_user.username == username %}
+                        {{ username }} <span class="text-green" data-tooltip="Me">
+                                            <i class="fas fa-user-alt"></i></span>
+                    {% else %}
+                        {{ username }}
+                    {% endif %}
+                </td>
+                <td class="center">
+                    {% if current_user.username == username %}
+                        <select name="select role" aria-label="Select role" disabled>
+                            <option selected>{{ user['role'] }}</option>
+                        </select>
+                    {% else %}
+                        <select name="select role" aria-label="Select role"
+                                onchange="updateUserRole(this, '{{ username }}')">
+                            {% for role in user_roles %}
+                                {% if user['role'] == role %}
+                                    <option selected>{{ role }}</option>
+                                {% else %}
+                                    <option>{{ role }}</option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+                    {% endif %}
+                </td>
+                <td class="center">
+                    {% if current_user.username == username %}
+                        <button class="outline" disabled>
+                            <i class="fas fa-trash text-red"></i> Delete
+                        </button>
+                    {% else %}
+                        <button class="outline" onclick="confirmUserDeleting('{{ username }}')">
+                            <i class="fas fa-trash text-red"></i> Delete
+                        </button>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}
+
+{% block footer %}
+<script>
+    function confirmUserDeleting(username)
+    {
+        new ModalConfirm(`Are you sure you want to delete <b>${username}</b>?`, async() => {
+                apiCall('/api/users/delete', 'POST', { username }).then(
+                    (message) => { if (message) location.replace('/users') });
+            }).open();
+    }
+
+    async function updateUserRole(selectElement, username)
+    {
+        const role = selectElement.value;
+        await apiCall('/api/users/role_update', 'POST', { username, role })
+    }
+</script>
+{% endblock %}

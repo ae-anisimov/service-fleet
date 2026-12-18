@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% from '_pagination.html' import render_pagination %}
+
+{% block title %}Errors{% endblock %}
+
+{% block head %}
+    <style>
+      #errors_id td,
+      #errors_id th {
+        padding-top: 2px;
+        padding-bottom: 2px;
+        vertical-align: top;
+      }
+      #errors_id tr.unread td:first-child {
+        border-left: 3px solid var(--pico-del-color);
+      }
+      #errors_id details {
+        margin-bottom: 0;
+      }
+      #errors_id pre {
+        margin: 4px 0;
+        padding: 8px;
+        font-size: 12px;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <hgroup class="link-container">
+        <h1>Errors</h1>
+        {% if unread_errors %}
+            <button class="secondary outline" onclick="acknowledgeErrors()">
+                <i class="fas fa-check-double"></i> Mark all as read
+            </button>
+        {% endif %}
+    </hgroup>
+    <p class="text-gray">
+        Errors logged by the master, pod agents and pod updaters. Full details
+        are in their process logs.
+    </p>
+    {% if events %}
+    <table id="errors_id" class="striped">
+        <thead>
+        <tr>
+            <th scope="col" style="width: 15%">Time</th>
+            <th scope="col" style="width: 15%">Source</th>
+            <th scope="col">Message</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for event in events %}
+            <tr class="{{ 'unread' if not event.acknowledged }}">
+                <td class="text-blue" data-timestamp="{{ event.ts }}"></td>
+                <td class="text-gray">{{ event.source }}</td>
+                <td>
+                    {% if event.details %}
+                        <details>
+                            <summary class="text-red">{{ event.message }}</summary>
+                            <pre class="text-monospace">{{ event.logger }}
+{{ event.details }}</pre>
+                        </details>
+                    {% else %}
+                        <span class="text-red">{{ event.message }}</span>
+                        <small class="text-gray">({{ event.logger }})</small>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    {{ render_pagination(pagination, 'errors') }}
+    {% else %}
+        <p><i class="fas fa-check text-green"></i> No errors.</p>
+    {% endif %}
+{% endblock %}
+
+{% block footer %}
+<script>
+    document.querySelectorAll('td[data-timestamp]').forEach(td => {
+        td.textContent = formatTimestamp(td.dataset.timestamp);
+    });
+
+    async function acknowledgeErrors()
+    {
+        // Only what this page has shown: newer errors stay unread.
+        const message = await apiCall(
+            '/api/errors/acknowledge', 'POST', { up_to_id: {{ latest_id|tojson }} });
+        if (message !== undefined && message !== null)
+            location.reload();
+    }
+</script>
+{% endblock %}

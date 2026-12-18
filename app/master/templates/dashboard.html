@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ name }}{% endblock %}
+
+{% block head %}
+    <script src="{{ '/static/thirdparty/signals/signals.min.js'|file_hash }}"></script>
+
+    <script src="{{ '/static/js/socket_signals.js'|file_hash }}"></script>
+    <script src="{{ '/static/js/dashboard.js'|file_hash }}"></script>
+    <script src="{{ '/static/js/dashboard_row.js'|file_hash }}"></script>
+{% endblock %}
+
+{% block body %}
+    <hgroup>
+        <h1 id="title-id" class="link-container">{{ name }}</h1>
+        <p id="descr-id"></p>
+    </hgroup>
+    <div id="table-id"></div>
+{% endblock %}
+
+{% block footer %}
+    {% if current_user.is_authenticated %}
+        {% if name == 'Pods' %}
+        <script>
+            const podsDashboard = new PodsDashboard(
+                {{ current_user.is_readonly|tojson }}, {{ origin|tojson }});
+        </script>
+        {% else %}
+            <script>
+                const serviceDashboard = new ServiceDashboard(
+                    {{ current_user.is_readonly|tojson }}, {{ name|tojson }}, {{ type|tojson }});
+            </script>
+        {% endif %}
+    {% endif %}
+{% endblock %}

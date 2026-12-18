@@ -1,0 +1,4 @@
+# Browser tests of the web UI (tests/ui): local only, not in Docker or CI.
+# Install with tests/ui/install.sh, which also downloads Chromium.
+-r requirements-dev.txt
+pytest-playwright>=0.7,<1

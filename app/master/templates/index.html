@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Main{% endblock %}
+
+{% block body %}
+<div class="form-center">
+    <hgroup>
+        <h1>Welcome, <ins>{{ current_user.username }}</ins>!</h1>
+        <p class="role">Access level: <kbd class="role-badge">
+            {{ current_user.role|capitalize }}
+        </kbd></p>
+    </hgroup>
+    <br/>
+    <div>
+        <a href="/pods" role="button" class="outline" style="width: 100px">Pods</a>
+        x
+        <a href="/services" role="button" class="outline" style="width: 100px">Services</a>
+    </div>
+    <br/>
+    <hr/>
+    <a href="/settings"><i class="fas fa-user-cog"></i> Settings</a>
+    &nbsp;&nbsp;
+    <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+</div>
+{% endblock %}

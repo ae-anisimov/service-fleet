@@ -1,0 +1,15 @@
+env:
+  LOG_TAIL_KB: 64
+  SLEEP_AFTER_STOP_SEC: 0
+
+pods:
+  dev-online:
+    extends: .linux-pod
+    env:
+      DEV_ENV: from-pod
+
+  mac-offline:
+    os: mac
+
+  win-offline:
+    os: win

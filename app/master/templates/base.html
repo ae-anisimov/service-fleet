@@ -1,0 +1,144 @@
+<!--suppress HtmlUnknownTarget -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=1000">
+    <script>
+        // A stored theme before the first paint, so the page does not flash
+        // in the other one. Keep the key in step with ThemeManager.
+        try {
+            const theme = localStorage.getItem('service-fleet.theme');
+            if (theme === 'dark' || theme === 'light')
+                document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) { /* storage unavailable: follow the system */ }
+    </script>
+
+    <!-- Favicon ect. -->
+    <link rel="apple-touch-icon" sizes="180x180"
+          href="/static/favicon/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32"
+          href="/static/favicon/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16"
+          href="/static/favicon/favicon-16x16.png">
+    <link rel="manifest" href="/static/favicon/site.webmanifest">
+
+    <!-- libraries -->
+    <link rel="stylesheet" type="text/css"
+          href="/static/thirdparty/pico/pico.min.css?version=2.0.6">
+    <link rel="stylesheet" type="text/css"
+          href="/static/thirdparty/fontawesome/css/all.min.css?version=5.15.4">
+
+    <!-- custom -->
+    <link rel="stylesheet" type="text/css"
+          href="{{ '/static/css/scale.css'|file_hash }}">
+    <link rel="stylesheet" type="text/css"
+          href="{{ '/static/css/style.css'|file_hash }}">
+    <script src="{{ '/static/js/const.js'|file_hash }}"></script>
+    <script src="{{ '/static/js/utils.js'|file_hash }}"></script>
+    <script src="{{ '/static/js/modal_windows.js'|file_hash }}"></script>
+    {% if current_user.is_authenticated %}
+    <script src="{{ '/static/thirdparty/socket_io/socket.io.min.js'|file_hash }}"></script>
+    <script src="{{ '/static/js/app_socket.js'|file_hash }}"></script>
+    {% endif %}
+
+    <title>{% block title %}{% endblock %} · Service Fleet</title>
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <main class="container">
+        <nav>
+            <ul>
+                <li><a href="/"><i class="fas fa-home"></i></a></li>
+                {% if current_user.is_authenticated %}
+                <li>
+                    <details class="dropdown">
+                        <summary><i class="fas fa-server"></i> All</summary>
+                        <ul>
+                            <li><a href="/pods">Pods</a></li>
+                            <li><a href="/services">Services</a></li>
+                        </ul>
+                    </details>
+                </li>
+                <li>
+                    <details class="dropdown">
+                        <summary><i class="fas fa-laptop"></i> Select Pod</summary>
+                        <ul>
+                            {% for pod in pods %}
+                            <li><a href="/pod/{{ pod }}">{{ pod }}</a></li>
+                            {% endfor %}
+                        </ul>
+                    </details>
+                </li>
+                <li>
+                    <details class="dropdown">
+                        <summary><i class="fas fa-network-wired"></i> Select Service</summary>
+                        <ul>
+                            {% for service in services %}
+                            <li><a href="/service/{{ service }}">{{ service }}</a></li>
+                            {% endfor %}
+                        </ul>
+                    </details>
+                </li>
+                    {% if current_user.has_permissions_of('operator') %}
+                    <li>
+                        <button class="secondary">
+                            <a href="/activity" class="non-styled-link"><i class="fas fa-tasks"></i> Activity</a>
+                        </button>
+                    </li>
+                    {% endif %}
+                    {% if current_user.is_admin %}
+                    <li>
+                        <button class="secondary">
+                            <a href="/users" class="non-styled-link"><i class="fas fa-users"></i> Users</a>
+                        </button>
+                    </li>
+                    {% endif %}
+                {% endif %}
+            </ul>
+            <ul>
+                {% if current_user.has_permissions_of('operator') %}
+                <li>
+                    <a href="/errors" id="errors_link" class="non-styled-link"
+                       data-tooltip="Errors" data-placement="bottom">
+                        <i class="fas fa-bell"></i>
+                        <span id="error_badge" class="error-badge"
+                              {% if not unread_errors %}hidden{% endif %}>{{ unread_errors }}</span>
+                    </a>
+                </li>
+                {% endif %}
+                <li>
+                    {% if current_user.is_authenticated %}
+                        <details class="dropdown dropdown-end">
+                            <summary><i class="fas fa-user"></i> {{ current_user.username }}</summary>
+                            <ul>
+                                <li><a href="/settings">Settings</a></li>
+                                <li><a href="/logout">Logout</a></li>
+                            </ul>
+                        </details>
+                    {% else %}
+                        <button class="secondary">
+                            <a href="/" class="non-styled-link"><i class="fas fa-sign-in-alt"></i> Login</a>
+                        </button>
+                    {% endif %}
+                </li>
+                <li>
+                    <button id="theme_switcher" data-tooltip="Switch theme"
+                            data-placement="bottom"
+                            onclick="themeManager.switchTheme()">
+                        <i class="fas fa-sun"></i>
+                    </button>
+                </li>
+            </ul>
+        </nav>
+        {% block body %}{% endblock %}
+    </main>
+    <script>
+        const themeManager = new ThemeManager();
+        {% if current_user.is_authenticated %}
+        document.addEventListener('DOMContentLoaded', initErrorBadge);
+        {% endif %}
+    </script>
+    {% block footer %}{% endblock %}
+</body>
+</html>

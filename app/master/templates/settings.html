@@ -1,0 +1,139 @@
+<!--suppress HtmlFormInputWithoutLabel -->
+{% extends 'base.html' %}
+
+{% block title %}Settings{% endblock %}
+
+{% block body %}
+    <h1>Settings</h1>
+    <div class="form-center">
+        <h4>Change password <i class="fas fa-key"></i></h4>
+        <input id="old-password-input1-id"
+           name="password" type="password" placeholder="Old password"/>
+        <input id="new-password-input1-id"
+               name="password" type="password" placeholder="New password"/>
+        <input id="new-password-input2-id" name="password-repeat"
+               type="password" placeholder="Repeat new password"/>
+        <button id="update-btn-id" class="secondary" disabled
+                onclick="updateUserPwd('{{ current_user.username }}')">Update password</button>
+        <hr/>
+        <h4>Theme <i class="fas fa-paint-roller"></i></h4>
+        <button id="dark-theme-btn-id" class="secondary"
+                onclick="themeManager.setTheme('dark')">Dark</button>
+        <button id="light-theme-btn-id" class="secondary"
+                onclick="themeManager.setTheme('light')">Light</button>
+        <button id="auto-theme-btn-id" class="secondary"
+                onclick="themeManager.setTheme('auto')">Auto</button>
+        {% if app_settings %}
+        <hr/>
+        <h4>Application <i class="fas fa-sliders-h"></i></h4>
+        <div class="app-settings">
+            {% for setting in app_settings %}
+                {% if setting.type == 'bool' %}
+                <label>
+                    <input type="checkbox" role="switch"
+                           data-setting-key="{{ setting.key }}"
+                           {% if setting.value %}checked{% endif %}
+                           onchange="updateAppSetting(this)"/>
+                    {{ setting.title }}
+                </label>
+                {% endif %}
+                <small class="text-gray">
+                    {{ setting.description }}
+                    {% if setting.updated_by %}
+                        Last changed by {{ setting.updated_by }}
+                        <span data-timestamp="{{ setting.updated_at }}"></span>.
+                    {% endif %}
+                </small>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block footer %}
+<script>
+    // Password settings
+    const oldPasswordInput = document.getElementById(
+        'old-password-input1-id');
+    const newPasswordInput1 = document.getElementById(
+        'new-password-input1-id');
+    const newPasswordInput2 = document.getElementById(
+        'new-password-input2-id');
+    const updateButton = document.getElementById('update-btn-id');
+
+    function validateForm()
+    {
+        const isUsernameValid = validateInput(oldPasswordInput);
+        const isPasswordValid = validateInput(newPasswordInput1);
+        const isPasswordsMatch = validatePasswordsMatch(
+            newPasswordInput1, newPasswordInput2);
+
+        updateButton.disabled =
+            !(isUsernameValid && isPasswordValid && isPasswordsMatch);
+    }
+
+    oldPasswordInput.addEventListener('input', validateForm);
+    newPasswordInput1.addEventListener('input', validateForm);
+    newPasswordInput2.addEventListener('input', validateForm);
+
+    validateForm();
+
+    async function updateUserPwd(username)
+    {
+        const payload = {
+            username,
+            'password': oldPasswordInput.value,
+            'password_new': newPasswordInput1.value
+        };
+        await apiCall('/api/users/password_update', 'POST', payload)
+        .then((message) =>
+        {
+            if (message)
+            {
+                new ModalInfo(message).open();
+                oldPasswordInput.value = '';
+                newPasswordInput1.value = '';
+                newPasswordInput2.value = '';
+            }
+        });
+    }
+
+    // Theme settings
+    const themeBtns = {
+        dark: document.getElementById("dark-theme-btn-id"),
+        light: document.getElementById("light-theme-btn-id"),
+        auto: document.getElementById("auto-theme-btn-id")
+    };
+
+    function updateThemeBtns()
+    {
+        // The chosen button stands out.
+        for (const [theme, btn] of Object.entries(themeBtns))
+        {
+            const chosen = theme === themeManager.theme;
+            btn.classList.toggle('contrast', chosen);
+            btn.classList.toggle('secondary', !chosen);
+        }
+    }
+
+    document.addEventListener('themechange', updateThemeBtns);
+    updateThemeBtns();
+
+    // Application settings (admins only)
+    document.querySelectorAll('span[data-timestamp]').forEach(span => {
+        span.textContent = formatTimestamp(span.dataset.timestamp);
+    });
+
+    async function updateAppSetting(input)
+    {
+        const key = input.dataset.settingKey;
+        const value = input.checked;
+        input.disabled = true;
+        const message = await apiCall(
+            '/api/settings/update', 'POST', { key, value });
+        input.disabled = false;
+        if (message === null || message === undefined)
+            input.checked = !value;  // request failed: revert the switch
+    }
+</script>
+{% endblock %}

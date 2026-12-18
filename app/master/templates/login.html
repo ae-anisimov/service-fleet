@@ -1,0 +1,76 @@
+<!--suppress HtmlFormInputWithoutLabel -->
+{% extends 'base.html' %}
+
+{% block title %}Login{% endblock %}
+
+{% block body %}
+    {% if error_msg %}
+        <h1 class="text-red">Error</h1>
+        <h5>{{ error_msg }}</h5>
+    {% endif %}
+    <div class="form-center">
+        <h1><i class="fas fa-users"></i></h1>
+        <form action="/login?from={{ from_url }}" method=post>
+            <details id="login-details-id" open>
+                <summary role="button" class="">
+                    Login <i class="fas fa-sign-in-alt"></i></summary>
+                <input name="username" type="text" placeholder="Username"/>
+                <input name="password" type="password" placeholder="Password"/>
+                <input name="form_type" type="submit" value="Login"/>
+            </details>
+        </form>
+        {% if registration_allowed %}
+            <form action="/login?from={{ from_url }}" method=post>
+                <details id="register-details-id">
+                    <summary role="button" class="secondary">
+                        Register new <i class="fas fa-user-plus"></i></summary>
+                    <input id="username-input-id"
+                           name="username" type="text" placeholder="Username"/>
+                    <input id="password-input1-id"
+                           name="password" type="password" placeholder="Password"/>
+                    <input id="password-input2-id" name="password-repeat"
+                           type="password" placeholder="Repeat password"/>
+                    <input id="register-new-btn-id" name="form_type"
+                           type="submit" class="secondary" value="Register new" disabled/>
+                </details>
+            </form>
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block footer %}
+{% if registration_allowed %}
+<script>
+    const loginDetails = document.getElementById('login-details-id')
+    const registerDetails = document.getElementById('register-details-id')
+    loginDetails.addEventListener('toggle', function () {
+        if (this.open)
+            registerDetails.removeAttribute('open');
+    });
+    registerDetails.addEventListener('toggle', function () {
+        if (this.open)
+            loginDetails.removeAttribute('open');
+    });
+
+    const usernameInput = document.getElementById('username-input-id');
+    const passwordInput1 = document.getElementById('password-input1-id');
+    const passwordInput2 = document.getElementById('password-input2-id');
+    const registerButton = document.getElementById('register-new-btn-id');
+
+    function validateForm()
+    {
+        const isUsernameValid = validateInput(usernameInput);
+        const isPasswordValid = validateInput(passwordInput1);
+        const isPasswordsMatch = validatePasswordsMatch(passwordInput1, passwordInput2);
+
+        registerButton.disabled = !(isUsernameValid && isPasswordValid && isPasswordsMatch);
+    }
+
+    usernameInput.addEventListener('input', validateForm);
+    passwordInput1.addEventListener('input', validateForm);
+    passwordInput2.addEventListener('input', validateForm);
+
+    validateForm();
+</script>
+{% endif %}
+{% endblock %}

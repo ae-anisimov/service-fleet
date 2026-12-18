@@ -1,0 +1,81 @@
+env:
+  SERVICE_LOG_DIR: /data/pod/service-logs
+
+services:
+  managed-app:
+    description: App management and Linux service examples
+    repo_url: https://example.invalid/dev/demo
+    instances:
+      dev-online:
+        extends: .managed-app
+        pod: dev-online
+        ports: [8080]
+        url: http://localhost:18080/
+        logs: $SERVICE_LOG_DIR/managed-app.log
+        start:
+          cmd:
+            - curl -fsS -X POST http://mock-app:8080/control/start
+            - echo 'start requested' >> "$SERVICE_LOG_DIR/managed-app.log"
+        stop:
+          cmd:
+            - curl -fsS -X POST http://mock-app:8080/control/stop
+            - echo 'stop requested' >> "$SERVICE_LOG_DIR/managed-app.log"
+        custom:
+          update:
+            cmd:
+              - curl -fsS -X POST http://mock-app:8080/update
+              - echo "updated to $REVISION" >> "$SERVICE_LOG_DIR/managed-app.log"
+          version:
+            cmd: curl -fsS http://mock-app:8080/version
+            regex: 'v([0-9]+)'
+
+      mac-offline:
+        pod: mac-offline
+        url: http://localhost:18080/
+        healthcheck:
+          url: http://127.0.0.1:1/health
+          expected_result:
+            codes: [200]
+
+      win-offline:
+        pod: win-offline
+        url: http://localhost:18080/
+        healthcheck:
+          url: http://127.0.0.1:1/health
+          expected_result:
+            codes: [200]
+
+  cron:
+    description: Linux cron daemon control
+    instances:
+      cron:
+        pod: dev-online
+        description: Linux cron daemon, initially stopped
+        healthcheck:
+          cmd: ps -eo stat,comm | awk '$2 == "cron" && $1 !~ /^Z/ { found=1 } END { exit !found }'
+          expected_result:
+            codes: [0]
+        start:
+          cmd: service cron start
+        stop:
+          cmd: service cron stop
+        logs: $SERVICE_LOG_DIR/cron.log
+
+  failing-update:
+    description: Update always fails; use it to test error notifications
+    instances:
+      dev-online:
+        pod: dev-online
+        description: Update script exits with code 1 after some output
+        logs: $SERVICE_LOG_DIR/failing-update.log
+        custom:
+          update:
+            cmd:
+              - echo "Updating failing-update to revision $REVISION"
+              - echo "update to $REVISION started" >> "$SERVICE_LOG_DIR/failing-update.log"
+              - echo "Simulated error - the update cannot be applied" >&2
+              - echo "update to $REVISION failed" >> "$SERVICE_LOG_DIR/failing-update.log"
+              - exit 1
+          version:
+            cmd: echo v1
+            regex: 'v([0-9]+)'
