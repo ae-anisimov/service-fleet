@@ -30,7 +30,8 @@ The master loads pod and service definitions, renders the dashboard, and routes
 commands to the agent responsible for each pod. Agents report status and logs,
 run configured checks, and execute the commands defined for their instances.
 The dashboard UI is currently server-rendered with Flask and Jinja, with
-Socket.IO used for live updates.
+Socket.IO used for live updates. The details are in
+[docs/architecture.md](docs/architecture.md).
 
 ## Project layout
 
@@ -50,6 +51,7 @@ master.py       Master entry point
 pod.py          Pod agent entry point
 updater.py      Updater entry point
 CHANGELOG.md    Release history
+AGENTS.md       Instructions for coding agents (CLAUDE.md includes it)
 ```
 
 The root entry-point files preserve the existing commands; implementation
@@ -109,8 +111,11 @@ lives, and how to reset it.
 - [Running the processes](docs/deployment.md) outside Docker, pod self-update
 - [Operations](docs/operations.md): error notifications, application
   settings, registration and accounts
+- [Architecture](docs/architecture.md): components, protocol, design
+  decisions
 - [Development](docs/development.md): tests and code conventions
-- [Release checklist](docs/release-checklist.md): checks before a release that the tests do not cover
+- [Release checklist](docs/release-checklist.md): checks before a release
+  that the tests do not cover
 
 > **Configuration trust:** pod agents execute configured commands through the
 > shell. Only use YAML files that you trust and have reviewed.
@@ -123,6 +128,10 @@ another backend, such as PostgreSQL (`postgresql+psycopg://...`). The next
 engineering steps are to preserve current behavior while expanding automated
 coverage. A possible move to FastAPI and React will be evaluated after those
 steps.
+
+Not planned: a Windows agent, Python 3.14 before the Flask/Werkzeug
+upgrade, and database migrations from earlier installations (there are
+none).
 
 ## Contributing
 

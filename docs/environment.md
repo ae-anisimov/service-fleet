@@ -22,17 +22,8 @@
 | Pod | `MONITOR_INTERVAL_SEC` | No | Background health checks of all the pod's instances; changes reach open pages without reloading. Defaults to `30`; `0` turns them off |
 | Pod | `CHECK_TIMEOUT_SEC` | No | Timeout of one health or busy check; defaults to `10`. A timed-out check counts as failed (a busy check: as not busy) |
 
-## How statuses are kept current
-
-- Each pod checks all its instances every `MONITOR_INTERVAL_SEC` and sends
-  only the changes. A service that fails while a page is open turns red
-  within that interval, without a reload.
-- Opening a page also asks the pods to check its instances right away, so
-  the page is current a moment after it loads. Within
-  `STATUS_UPDATE_INTERVAL_SEC` of the previous request these checks are not
-  repeated, however many users open pages.
-- An instance running an action is not checked: the action reports its
-  status itself. A pod that disconnects is shown as dead at once.
+How `MONITOR_INTERVAL_SEC` and `STATUS_UPDATE_INTERVAL_SEC` keep statuses
+current is described in [architecture.md](architecture.md#statuses).
 
 ## Data, database and logs
 
