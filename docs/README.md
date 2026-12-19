@@ -8,5 +8,5 @@
 | [operations.md](operations.md) | Error notifications, application settings, registration and accounts |
 | [architecture.md](architecture.md) | Components, the Socket.IO protocol, from YAML to scripts, statuses, self-update, design decisions |
 | [development.md](development.md) | Running the tests, test layout, code conventions, what not to do |
-| [release-checklist.md](release-checklist.md) | Checks before a release that the tests do not cover |
+| [release-checklist.md](release-checklist.md) | Checks before a release that the tests do not cover, and the release steps |
 | [../dev/README.md](../dev/README.md) | The Docker development stand |

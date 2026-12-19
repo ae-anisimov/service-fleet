@@ -145,14 +145,22 @@ and run the tests. How the code is organized and why is in
 
 ### Branches and releases
 
-- `main` holds releases, `develop` the current work, `feature/*` larger
-  changes. CI runs the tests on Linux for every push to `develop`; macOS is
-  checked by hand before a release.
+- `develop` is the default branch and holds the current work, `main` holds
+  releases. Changes are made on `feature/*` branches and merged into
+  `develop` through a pull request on GitHub with **squash**: the pull
+  request title becomes the commit message, so it follows Conventional
+  Commits too. CI runs the tests on Linux for every pull request into
+  `develop` and every push to it; macOS is checked by hand before a
+  release.
 - Commit messages follow Conventional Commits: `fix(pod): ...`,
   `docs: ...`, `ci: ...`. Notable changes go to `[Unreleased]` in
   [CHANGELOG.md](../CHANGELOG.md) (Keep a Changelog).
-- A release is a `vX.Y.Z` tag on `main`: the release workflow takes the
-  notes from the changelog. See [release-checklist.md](release-checklist.md).
+- A release is a pull request from `develop` into `main`, merged with a
+  **merge commit** (never squash or rebase: they give `main` commits that
+  `develop` does not have, and the branches diverge), then a `vX.Y.Z` tag
+  on `main`, pushed with git. The release workflow tests the tagged commit
+  and publishes the release with the notes from the changelog. The steps
+  are in [release-checklist.md](release-checklist.md#release).
 - No pull request template or Dependabot until the first community pull
   request.
 

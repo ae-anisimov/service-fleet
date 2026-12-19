@@ -114,7 +114,7 @@ lives, and how to reset it.
 - [Architecture](docs/architecture.md): components, protocol, design
   decisions
 - [Development](docs/development.md): tests and code conventions
-- [Release checklist](docs/release-checklist.md): checks before a release
+- [Release checklist](docs/release-checklist.md): checks before a release and the release steps
   that the tests do not cover
 
 > **Configuration trust:** pod agents execute configured commands through the
