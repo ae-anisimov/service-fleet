@@ -9,8 +9,8 @@ they cannot. It takes a few minutes.
 
 ## Tests
 
-- [ ] The CI run of the latest push to `develop` is green (the repository's
-      Actions tab). CI runs on Linux only.
+- [ ] The CI run of the latest commit of `develop` is green (the
+      repository's Actions tab). CI runs on Linux only.
 - [ ] The main suite passes natively on macOS (BSD userland, bash 3.2):
 
       ```sh
@@ -66,3 +66,24 @@ installation:
 docker compose -f dev/compose.yaml down
 rm -rf /tmp/sf-release
 ```
+
+## Release
+
+- [ ] In [CHANGELOG.md](../CHANGELOG.md) on `develop`, rename
+      `[Unreleased]` to `[X.Y.Z] - YYYY-MM-DD` and start a new empty
+      `[Unreleased]` above it. Merge this change into `develop`.
+- [ ] Open a pull request from `develop` into `main` and merge it with
+      **Create a merge commit**. No CI runs on it: the release workflow
+      tests the tagged commit.
+- [ ] Tag the merge commit and push the tag:
+
+      ```sh
+      git fetch origin
+      git tag -a vX.Y.Z origin/main -m vX.Y.Z
+      git push origin vX.Y.Z
+      ```
+
+      Do not create the release with the **Draft a new release** button on
+      GitHub: the workflow creates it and fails if it already exists.
+- [ ] The release workflow in the Actions tab is green and the release
+      with the changelog notes is on the Releases page.

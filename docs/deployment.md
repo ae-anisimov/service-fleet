@@ -11,15 +11,13 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Linux and macOS are supported, with Python 3.13 (see
-[Supported platforms](../README.md#supported-platforms)), the same version
-as the Docker development image. The master and each pod
-agent run as separate processes. The master requires `DASHBOARD_TOKEN` and
-`MASTER_CACHE_PATH`; a pod requires the same token
-plus its master URL, pod name, and cache path. The pod name must match a pod
-key in the selected YAML configuration. Prepare a configuration for your
-environment before starting these processes; the commands below are a launch
-template, not a complete service deployment.
+See [Supported platforms](../README.md#supported-platforms) for the
+requirements. The master and each pod agent run as separate processes. The
+master requires `DASHBOARD_TOKEN` and `MASTER_CACHE_PATH`; a pod requires
+the same token plus its master URL, pod name, and cache path. The pod name
+must match a pod key in the selected YAML configuration. Prepare a
+configuration for your environment before starting these processes; the
+commands below are a launch template, not a complete service deployment.
 
 Start the master:
 
@@ -60,7 +58,9 @@ working pod start/stop commands (`repo`, `start` and `stop` of the pod in
 streams the log of the update (see
 [repository updates](configuration.md#repository-updates)) and the `start`
 command brings the new agent up. `start` must therefore start the agent in
-the background (for example through systemd or launchd). Without all three the dashboard
-disables the pod's **Update** button and its tooltip says what is missing.
+the background (for example through systemd or launchd). Without all three
+the dashboard disables the pod's **Update** button and its tooltip says
+what is missing. How the master hands over from the updater to the new
+agent is in [architecture.md](architecture.md#pod-self-update).
 The development stand does not configure or run pod self-update, so the
 button is disabled there.

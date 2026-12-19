@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Architecture overview (`docs/architecture.md`): components, the Socket.IO
+  protocol, from configuration to scripts, pod self-update, design decisions
+- Code conventions in `docs/development.md` and `AGENTS.md` for coding
+  agents
+
+### Changed
+
+- CI also runs the tests for pull requests into `develop`
+
 ## [1.0.0] - 2026-12-18
 
 First public release.

@@ -1,11 +1,15 @@
-# Tests on every push to develop, on Linux. macOS is a supported platform
-# too, but its hosted runners queue for a long time: the suite is run
-# natively on macOS by hand before a release (docs/release-checklist.md).
-# The release workflow runs the same job before publishing.
+# Tests on Linux for every pull request into develop and every push to it.
+# A release pull request (develop into main) is not tested here: the release
+# workflow runs this job on the tagged commit before publishing. macOS is a
+# supported platform too, but its hosted runners queue for a long time: the
+# suite is run natively on macOS by hand before a release
+# (docs/release-checklist.md).
 name: CI
 
 on:
   push:
+    branches: [develop]
+  pull_request:
     branches: [develop]
   workflow_call:
 
@@ -13,9 +17,10 @@ permissions:
   contents: read
 
 concurrency:
-  # A newer push to the same branch cancels the older run.
+  # A newer push to the same branch or pull request cancels the older run.
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'push' }}
+  cancel-in-progress: ${{ github.event_name == 'push'
+    || github.event_name == 'pull_request' }}
 
 jobs:
   test:
