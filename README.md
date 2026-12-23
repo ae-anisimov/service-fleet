@@ -1,6 +1,8 @@
 # Service Fleet
 
 [![CI](https://github.com/ae-anisimov/service-fleet/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/ae-anisimov/service-fleet/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/ae-anisimov/service-fleet)](https://github.com/ae-anisimov/service-fleet/releases)
+![Platforms](https://img.shields.io/badge/platform-Linux%20%7C%20macOS-lightgrey)
 [![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 A self-hosted dashboard for monitoring and operating services across remote
