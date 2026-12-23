@@ -38,5 +38,5 @@ First public release.
 - Light, dark and auto themes
 - Development stand on Docker Compose
 
-[Unreleased]: https://github.com/on15floor/service-fleet/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/on15floor/service-fleet/releases/tag/v1.0.0
+[Unreleased]: https://github.com/ae-anisimov/service-fleet/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/ae-anisimov/service-fleet/releases/tag/v1.0.0
